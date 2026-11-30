@@ -179,3 +179,36 @@ img{display:block;max-width:100%}
 .auth-h{font-weight:400;font-size:11px;letter-spacing:.12em;margin:28px 0 8px}
 .auth-account .btn{display:block;margin-top:12px}
 .auth-account .auth-h{margin-top:28px}
+
+/* photo reels: menu background and hero tiles */
+.reel .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center;opacity:0;transform:scale(1.04);transition:opacity 1s ease}
+.reel .slide.on{opacity:1;animation:reelKb 7s linear forwards}
+.reel video.slide{opacity:1;animation:none;transform:none}
+@keyframes reelKb{from{transform:scale(1.04)}to{transform:scale(1.16) translate(-1.5%,-1%)}}
+@media (prefers-reduced-motion:reduce){.reel .slide.on{animation:none}.reel .slide{transition:opacity 2s ease}}
+.tile .reel{position:absolute;inset:0;overflow:hidden}
+.tile .reel::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,0) 45%)}
+.menu-media{display:none}
+.drawer.left.has-media{background:#111;color:#fff}
+.drawer.left.has-media .menu-media{display:block;position:absolute;inset:0;overflow:hidden;z-index:0}
+.drawer.left.has-media .menu-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.3) 60%,rgba(0,0,0,.2)),linear-gradient(0deg,rgba(0,0,0,.45),rgba(0,0,0,0) 35%)}
+.drawer.left.has-media ul{position:relative;z-index:1}
+.drawer.left.has-media .close{z-index:2;color:#fff}
+.drawer.left.has-media #menuList li a,.drawer.left.has-media .menu-small{text-shadow:0 1px 12px rgba(0,0,0,.35)}
+
+/* menu: soft moving sand background + outlined POI monogram (used while no photos are set) */
+.drawer.left{overflow:hidden}
+.drawer.left ul{position:relative;z-index:1}
+.drawer.left .close{z-index:2}
+.drawer.left:not(.has-media){background:#f3efe9}
+.drawer.left:not(.has-media)::before{content:"";position:absolute;inset:-35%;z-index:0;pointer-events:none;
+  background:radial-gradient(38% 32% at 22% 28%,rgba(212,193,166,.95),transparent 70%),
+             radial-gradient(34% 30% at 78% 62%,rgba(170,156,140,.7),transparent 70%),
+             radial-gradient(30% 28% at 40% 88%,rgba(230,219,202,.95),transparent 70%),
+             radial-gradient(26% 24% at 85% 15%,rgba(196,182,160,.6),transparent 70%);
+  filter:blur(28px);animation:menuDrift 22s ease-in-out infinite alternate}
+.drawer.left:not(.has-media)::after{content:"POI";position:absolute;left:-10px;bottom:-34px;z-index:0;pointer-events:none;
+  font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:900;font-size:230px;letter-spacing:-.03em;line-height:1;
+  color:transparent;-webkit-text-stroke:1.2px rgba(0,0,0,.13)}
+@keyframes menuDrift{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(5%,-4%) rotate(9deg)}100%{transform:translate(-4%,5%) rotate(-7deg)}}
+@media (prefers-reduced-motion:reduce){.drawer.left:not(.has-media)::before{animation:none}}

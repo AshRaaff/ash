@@ -110,6 +110,7 @@
   }
   const tile = (t, cls = "") => `<a class="tile ${cls}" href="${t.link}">
     <div class="bg" style="background-color:${t.tone};${t.img ? `background-image:url('${esc(t.img)}')` : `background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.28))`}"></div>
+    ${(t.slides && t.slides.length) || t.video ? `<div class="reel"></div>` : ""}
     <div class="cap"><small>${esc(L(t.sub))}</small><b>${esc(L(t.title))}</b><u>${T("view")}</u></div></a>`;
 
   // ---------- views ----------
@@ -123,6 +124,7 @@
       <div class="section-title"><span>${T("newIn")}</span><a href="#c-new">${T("viewAll")}</a></div>
       <section class="grid">${featured.map(card).join("")}</section>
       <section class="banners" style="margin-top:56px;--n:${C.banners.length}">${C.banners.map(t => tile(t)).join("")}</section>`;
+    $$(".hero .tile").forEach((el, k) => { const t = C.hero[k]; if (t && ((t.slides && t.slides.length) || t.video)) startReel($(".reel", el), t.slides || [], t.video); });
   }
 
   function catalog(id = "new") {
@@ -200,17 +202,42 @@
   addEventListener("hashchange", () => route());
   addEventListener("message", e => { if (e.data === "poi-home") location.hash = "home"; });
 
+  // ---------- reels: photo slideshow or video (menu background, hero tiles) ----------
+  const reelTimers = new WeakMap();
+  function startReel(box, slides, video) {
+    if (!box) return;
+    if (!box.dataset.built) {
+      box.innerHTML = video
+        ? `<video class="slide" src="${esc(video)}" autoplay muted loop playsinline preload="metadata"></video>`
+        : slides.map(s => `<div class="slide" style="background-image:url('${esc(s)}')"></div>`).join("");
+      box.dataset.built = "1";
+    }
+    const v = $("video", box); if (v) { v.play().catch(() => {}); return; }
+    const els = $$(".slide", box); if (!els.length) return;
+    let i = +(box.dataset.i || 0);
+    const show = n => els.forEach((e, j) => { if (j === n) { e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); } else e.classList.remove("on"); });
+    show(i);
+    clearInterval(reelTimers.get(box));
+    if (els.length > 1) reelTimers.set(box, setInterval(() => { i = (i + 1) % els.length; box.dataset.i = i; show(i); }, (C.slideSeconds || 3) * 1000));
+  }
+  function stopReel(box) { if (!box) return; clearInterval(reelTimers.get(box)); const v = $("video", box); if (v) v.pause(); }
+  const MENU_SLIDES = (C.menuSlides || []).filter(Boolean);
+  const menuHasMedia = !!(MENU_SLIDES.length || C.menuVideo);
+  $("#menu").classList.toggle("has-media", menuHasMedia);
+
   // ---------- drawers ----------
   const overlay = $("#overlay");
   function openDrawer(id) {
     closeAll();
     const el = $("#" + id); el.classList.add("on"); el.setAttribute("aria-hidden", "false");
+    if (id === "menu" && menuHasMedia) startReel($(".menu-media"), MENU_SLIDES, C.menuVideo);
     if (id !== "search") overlay.classList.add("on");
     else setTimeout(() => $("#searchInput").focus(), 300);
   }
   function closeAll() {
     $$(".drawer,.search").forEach(e => { e.classList.remove("on"); e.setAttribute("aria-hidden", "true"); });
     overlay.classList.remove("on");
+    if (menuHasMedia) stopReel($(".menu-media"));
   }
   $("#menuBtn").onclick = () => openDrawer("menu");
   $("#cartBtn").onclick = () => openDrawer("cart");
