@@ -110,6 +110,7 @@
   }
   const tile = (t, cls = "") => `<a class="tile ${cls}" href="${t.link}">
     <div class="bg" style="background-color:${t.tone};${t.img ? `background-image:url('${esc(t.img)}')` : `background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.28))`}"></div>
+    <div class="glow"></div>
     ${(t.slides && t.slides.length) || t.video ? `<div class="reel"></div>` : ""}
     <div class="cap"><small>${esc(L(t.sub))}</small><b>${esc(L(t.title))}</b><u>${T("view")}</u></div></a>`;
 
@@ -124,7 +125,17 @@
       <div class="section-title"><span>${T("newIn")}</span><a href="#c-new">${T("viewAll")}</a></div>
       <section class="grid">${featured.map(card).join("")}</section>
       <section class="banners" style="margin-top:56px;--n:${C.banners.length}">${C.banners.map(t => tile(t)).join("")}</section>`;
-    $$(".hero .tile").forEach((el, k) => { const t = C.hero[k]; if (t && ((t.slides && t.slides.length) || t.video)) startReel($(".reel", el), t.slides || [], t.video); });
+    const canHover = matchMedia("(hover: hover)").matches;
+    $$(".hero .tile").forEach((el, k) => {
+      const t = C.hero[k]; if (!t || !((t.slides && t.slides.length) || t.video)) return;
+      const box = $(".reel", el), go = () => startReel(box, t.slides || [], t.video);
+      go();                                   // first frame is visible right away
+      if (canHover) {                         // with a mouse: the reel runs only while hovered
+        stopReel(box);
+        el.addEventListener("mouseenter", go);
+        el.addEventListener("mouseleave", () => stopReel(box));
+      }
+    });
   }
 
   function catalog(id = "new") {

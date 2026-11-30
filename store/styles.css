@@ -60,7 +60,8 @@ img{display:block;max-width:100%}
 .search-top input{flex:1;border:0;outline:0;font:inherit;font-size:16px;letter-spacing:.06em;text-transform:uppercase}
 
 /* hero */
-.hero{display:grid;grid-template-columns:1fr 1fr;height:100vh;min-height:520px}
+.hero{display:flex;height:100vh;min-height:520px}
+.hero .tile{flex:1 1 0;min-width:0;transition:flex-grow .9s cubic-bezier(.2,.7,.2,1)}
 .tile{position:relative;overflow:hidden;color:#fff;display:block;background:#ccc}
 .tile .bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .tile:hover .bg{transform:scale(1.03)}
@@ -150,8 +151,9 @@ img{display:block;max-width:100%}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card .info{grid-template-columns:minmax(0,1fr);padding:8px 10px 0}
   .card .info .p{white-space:normal}
-  .hero,.banners{grid-template-columns:1fr}
-  .hero{height:auto}.hero .tile{height:70vh}
+  .hero{flex-direction:column}
+  .banners{grid-template-columns:1fr}
+  .hero{height:auto}.hero .tile{flex:none;height:70vh}
   .banners{height:auto}.banners .tile{height:55vh}
   .gallery{grid-template-columns:1fr}
   .catalog-head{flex-direction:column;align-items:flex-start;gap:12px}
@@ -212,3 +214,18 @@ img{display:block;max-width:100%}
   color:transparent;-webkit-text-stroke:1.2px rgba(0,0,0,.13)}
 @keyframes menuDrift{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(5%,-4%) rotate(9deg)}100%{transform:translate(-4%,5%) rotate(-7deg)}}
 @media (prefers-reduced-motion:reduce){.drawer.left:not(.has-media)::before{animation:none}}
+
+/* hero hover: the hovered half widens, its background comes alive */
+@media (hover:hover) and (min-width:641px){
+  .hero:hover .tile{flex-grow:.75}
+  .hero .tile:hover{flex-grow:1.35}
+}
+.tile .glow{position:absolute;inset:-30%;pointer-events:none;opacity:0;transition:opacity .9s ease;
+  background:radial-gradient(34% 30% at 28% 30%,rgba(255,255,255,.30),transparent 70%),
+             radial-gradient(30% 28% at 72% 68%,rgba(255,255,255,.18),transparent 70%),
+             radial-gradient(26% 24% at 62% 22%,rgba(0,0,0,.20),transparent 70%);
+  filter:blur(30px);animation:menuDrift 10s ease-in-out infinite alternate;animation-play-state:paused}
+.tile:hover .glow{opacity:1;animation-play-state:running}
+.tile .cap u{transition:letter-spacing .6s ease}
+.tile:hover .cap u{letter-spacing:.22em}
+@media (prefers-reduced-motion:reduce){.hero .tile{transition:none}.tile .glow{animation:none}}
